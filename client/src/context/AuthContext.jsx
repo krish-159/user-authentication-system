@@ -11,6 +11,21 @@ export function AuthProvider({ children }) {
   const [sessionMessage, setSessionMessage] = useState('');
 
   useEffect(() => {
+    function syncAcrossTabs(event) {
+      if (event.key !== TOKEN_KEY) return;
+      const next = event.newValue;
+      setToken(next);
+      if (!next) {
+        setUser(null);
+        setSessionMessage('');
+      }
+    }
+
+    window.addEventListener('storage', syncAcrossTabs);
+    return () => window.removeEventListener('storage', syncAcrossTabs);
+  }, []);
+
+  useEffect(() => {
     if (!token) {
       setLoading(false);
       return;
