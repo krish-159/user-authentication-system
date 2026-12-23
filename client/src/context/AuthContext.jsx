@@ -17,21 +17,43 @@ export function AuthProvider({ children }) {
     }
 
     let active = true;
-    api
-      .me(token)
-      .then((data) => {
+
+    async function restore() {
+      try {
+        const data = await api.me(token);
         if (active) setUser(data.user);
-      })
-      .catch((err) => {
-        if (!active) return;
-        localStorage.removeItem(TOKEN_KEY);
-        setToken(null);
-        setUser(null);
-        if (err.status === 401) setSessionMessage(err.message);
-      })
-      .finally(() => {
+      } catch (err) {
+        // A 401 means the token really is no good. Anything else (the free host
+        // waking up, a dropped connection) gets one retry before we log out.
+        if (err.status === 401) {
+          if (!active) return;
+          localStorage.removeItem(TOKEN_KEY);
+          setToken(null);
+          setUser(null);
+          setSessionMessage(err.message);
+          return;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 2500));
+        try {
+          const data = await api.me(token);
+          if (active) setUser(data.user);
+        } catch (retryErr) {
+          if (!active) return;
+          localStorage.removeItem(TOKEN_KEY);
+          setToken(null);
+          setUser(null);
+          setSessionMessage(
+            retryErr.status === 401
+              ? retryErr.message
+              : 'Could not reach the server. Please check your connection and log in again.'
+          );
+        }
+      } finally {
         if (active) setLoading(false);
-      });
+      }
+    }
+
+    restore();
 
     return () => {
       active = false;

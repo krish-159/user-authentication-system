@@ -57,6 +57,7 @@ export default function Login() {
                 value={form.email}
                 onChange={handleChange}
                 placeholder="you@example.com"
+                maxLength={120}
                 required
               />
             </label>
@@ -68,6 +69,7 @@ export default function Login() {
                 value={form.password}
                 onChange={handleChange}
                 placeholder="Your password"
+                maxLength={72}
                 required
               />
             </label>

@@ -52,6 +52,7 @@ export default function Signup() {
                 value={form.name}
                 onChange={handleChange}
                 placeholder="Nitin Patel"
+                maxLength={60}
                 required
               />
             </label>
@@ -63,6 +64,7 @@ export default function Signup() {
                 value={form.email}
                 onChange={handleChange}
                 placeholder="you@example.com"
+                maxLength={120}
                 required
               />
             </label>
@@ -73,8 +75,9 @@ export default function Signup() {
                 name="password"
                 value={form.password}
                 onChange={handleChange}
-                placeholder="At least 6 characters"
+                placeholder="6 to 72 characters"
                 minLength={6}
+                maxLength={72}
                 required
               />
             </label>
