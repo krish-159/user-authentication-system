@@ -1,0 +1,89 @@
+import { useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { useAuth } from '../context/AuthContext';
+
+export default function Signup() {
+  const { signup } = useAuth();
+  const navigate = useNavigate();
+  const [form, setForm] = useState({ name: '', email: '', password: '' });
+  const [error, setError] = useState('');
+  const [busy, setBusy] = useState(false);
+
+  function handleChange(e) {
+    setForm({ ...form, [e.target.name]: e.target.value });
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setError('');
+    setBusy(true);
+    try {
+      await signup(form.name.trim(), form.email.trim(), form.password);
+      navigate('/dashboard', { replace: true });
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="auth-page">
+      <div className="auth-card">
+        <div className="brand">
+          <span className="brand-mark">U</span>
+          <div>
+            <h1>Create account</h1>
+            <p>Sign up with your email and a password.</p>
+          </div>
+        </div>
+
+        {error && <p className="alert error">{error}</p>}
+
+        <form onSubmit={handleSubmit}>
+          <label>
+            Full name
+            <input
+              type="text"
+              name="name"
+              value={form.name}
+              onChange={handleChange}
+              placeholder="Nitin Patel"
+              required
+            />
+          </label>
+          <label>
+            Email
+            <input
+              type="email"
+              name="email"
+              value={form.email}
+              onChange={handleChange}
+              placeholder="you@example.com"
+              required
+            />
+          </label>
+          <label>
+            Password
+            <input
+              type="password"
+              name="password"
+              value={form.password}
+              onChange={handleChange}
+              placeholder="At least 6 characters"
+              minLength={6}
+              required
+            />
+          </label>
+          <button type="submit" disabled={busy}>
+            {busy ? 'Creating account...' : 'Sign up'}
+          </button>
+        </form>
+
+        <p className="switch">
+          Already registered? <Link to="/login">Log in</Link>
+        </p>
+      </div>
+    </div>
+  );
+}
