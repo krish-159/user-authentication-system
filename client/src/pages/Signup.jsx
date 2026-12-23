@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import BrandPanel from '../components/BrandPanel';
 
 export default function Signup() {
   const { signup } = useAuth();
@@ -28,62 +29,65 @@ export default function Signup() {
   }
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
-        <div className="brand">
-          <span className="brand-mark">U</span>
-          <div>
-            <h1>Create account</h1>
-            <p>Sign up with your email and a password.</p>
-          </div>
+    <div className="auth-shell">
+      <BrandPanel
+        title="Create your account in a minute."
+        text="Sign up with a name, an email and a password. The password is hashed before it is saved and you land straight on your dashboard."
+      />
+
+      <section className="auth-panel">
+        <div className="auth-form">
+          <p className="eyebrow">Get started</p>
+          <h1>Create your account</h1>
+          <p className="sub">One email, one password, and you are in.</p>
+
+          {error && <p className="alert error">{error}</p>}
+
+          <form onSubmit={handleSubmit}>
+            <label>
+              Full name
+              <input
+                type="text"
+                name="name"
+                value={form.name}
+                onChange={handleChange}
+                placeholder="Nitin Patel"
+                required
+              />
+            </label>
+            <label>
+              Email
+              <input
+                type="email"
+                name="email"
+                value={form.email}
+                onChange={handleChange}
+                placeholder="you@example.com"
+                required
+              />
+            </label>
+            <label>
+              Password
+              <input
+                type="password"
+                name="password"
+                value={form.password}
+                onChange={handleChange}
+                placeholder="At least 6 characters"
+                minLength={6}
+                required
+              />
+            </label>
+            <button type="submit" disabled={busy}>
+              {busy ? 'Creating account...' : 'Sign up'}
+            </button>
+          </form>
+
+          <p className="switch">
+            Already registered? <Link to="/login">Log in</Link>
+          </p>
         </div>
-
-        {error && <p className="alert error">{error}</p>}
-
-        <form onSubmit={handleSubmit}>
-          <label>
-            Full name
-            <input
-              type="text"
-              name="name"
-              value={form.name}
-              onChange={handleChange}
-              placeholder="Nitin Patel"
-              required
-            />
-          </label>
-          <label>
-            Email
-            <input
-              type="email"
-              name="email"
-              value={form.email}
-              onChange={handleChange}
-              placeholder="you@example.com"
-              required
-            />
-          </label>
-          <label>
-            Password
-            <input
-              type="password"
-              name="password"
-              value={form.password}
-              onChange={handleChange}
-              placeholder="At least 6 characters"
-              minLength={6}
-              required
-            />
-          </label>
-          <button type="submit" disabled={busy}>
-            {busy ? 'Creating account...' : 'Sign up'}
-          </button>
-        </form>
-
-        <p className="switch">
-          Already registered? <Link to="/login">Log in</Link>
-        </p>
-      </div>
+      </section>
     </div>
   );
 }

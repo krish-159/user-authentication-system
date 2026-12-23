@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
+import BrandPanel from '../components/BrandPanel';
 
 export default function Login() {
   const { login, token, sessionMessage, setSessionMessage } = useAuth();
@@ -33,50 +34,53 @@ export default function Login() {
   }
 
   return (
-    <div className="auth-page">
-      <div className="auth-card">
-        <div className="brand">
-          <span className="brand-mark">U</span>
-          <div>
-            <h1>Welcome back</h1>
-            <p>Log in to open your dashboard.</p>
-          </div>
+    <div className="auth-shell">
+      <BrandPanel
+        title="Sign in and pick up where you left off."
+        text="Your password is checked against a bcrypt hash, and the session runs on a JWT that expires after one hour."
+      />
+
+      <section className="auth-panel">
+        <div className="auth-form">
+          <p className="eyebrow">Sign in</p>
+          <h1>Welcome back</h1>
+          <p className="sub">Use the email and password you registered with.</p>
+
+          {(error || sessionMessage) && <p className="alert error">{error || sessionMessage}</p>}
+
+          <form onSubmit={handleSubmit}>
+            <label>
+              Email
+              <input
+                type="email"
+                name="email"
+                value={form.email}
+                onChange={handleChange}
+                placeholder="you@example.com"
+                required
+              />
+            </label>
+            <label>
+              Password
+              <input
+                type="password"
+                name="password"
+                value={form.password}
+                onChange={handleChange}
+                placeholder="Your password"
+                required
+              />
+            </label>
+            <button type="submit" disabled={busy}>
+              {busy ? 'Logging in...' : 'Log in'}
+            </button>
+          </form>
+
+          <p className="switch">
+            New here? <Link to="/signup">Create an account</Link>
+          </p>
         </div>
-
-        {(error || sessionMessage) && <p className="alert error">{error || sessionMessage}</p>}
-
-        <form onSubmit={handleSubmit}>
-          <label>
-            Email
-            <input
-              type="email"
-              name="email"
-              value={form.email}
-              onChange={handleChange}
-              placeholder="you@example.com"
-              required
-            />
-          </label>
-          <label>
-            Password
-            <input
-              type="password"
-              name="password"
-              value={form.password}
-              onChange={handleChange}
-              placeholder="Your password"
-              required
-            />
-          </label>
-          <button type="submit" disabled={busy}>
-            {busy ? 'Logging in...' : 'Log in'}
-          </button>
-        </form>
-
-        <p className="switch">
-          New here? <Link to="/signup">Create an account</Link>
-        </p>
-      </div>
+      </section>
     </div>
   );
 }

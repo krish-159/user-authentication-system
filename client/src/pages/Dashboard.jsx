@@ -14,6 +14,16 @@ function formatDate(value) {
   });
 }
 
+function initialsOf(name = '') {
+  return name
+    .split(' ')
+    .filter(Boolean)
+    .map((word) => word[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+}
+
 export default function Dashboard() {
   const { user, token, logout } = useAuth();
   const navigate = useNavigate();
@@ -35,53 +45,100 @@ export default function Dashboard() {
 
   if (!user) return null;
 
+  const initials = initialsOf(user.name);
+  const firstName = user.name.split(' ')[0];
+
   return (
-    <div className="dashboard-page">
-      <header className="topbar">
-        <div className="brand small">
-          <span className="brand-mark">U</span>
-          <strong>User Authentication System</strong>
+    <div>
+      <header className="app-header">
+        <div className="app-header-inner">
+          <div className="app-lockup">
+            <span className="logo-mark">U</span>
+            <span className="name">User Authentication System</span>
+          </div>
+          <div className="header-right">
+            <div className="user-chip">
+              <span className="avatar">{initials}</span>
+              <span className="who">
+                <strong>{user.name}</strong>
+                <span>{user.email}</span>
+              </span>
+            </div>
+            <button className="ghost" onClick={handleLogout}>
+              Log out
+            </button>
+          </div>
         </div>
-        <button className="ghost" onClick={handleLogout}>
-          Log out
-        </button>
       </header>
 
-      <main className="dashboard">
-        <section className="card">
-          <h2>Your profile</h2>
-          <p className="muted">This data comes from the protected /api/auth/me route.</p>
-          <dl className="info">
-            <div>
-              <dt>Name</dt>
-              <dd>{user.name}</dd>
-            </div>
-            <div>
-              <dt>Email</dt>
-              <dd>{user.email}</dd>
-            </div>
-            <div>
-              <dt>Role</dt>
-              <dd>
-                <span className={`badge ${user.role}`}>{user.role}</span>
-              </dd>
-            </div>
-            <div>
-              <dt>Member since</dt>
-              <dd>{formatDate(user.createdAt)}</dd>
-            </div>
-          </dl>
+      <main className="dash">
+        <div className="page-head">
+          <h1>Welcome back, {firstName}</h1>
+          <p>You are signed in with a JWT. Everything below comes from the protected /api/auth/me route.</p>
+        </div>
+
+        <section className="stats">
+          <div className="stat">
+            <div className="label">Role</div>
+            <div className="value">{user.role}</div>
+          </div>
+          <div className="stat">
+            <div className="label">Member since</div>
+            <div className="value small">{formatDate(user.createdAt)}</div>
+          </div>
+          <div className="stat">
+            <div className="label">Session</div>
+            <div className="value small">JWT, expires in 1 hour</div>
+          </div>
         </section>
 
-        {user.role === 'admin' && (
+        <div className={`grid ${user.role === 'admin' ? '' : 'one'}`}>
           <section className="card">
-            <h2>Admin area</h2>
-            <p className="muted">Loaded from /api/admin/users, which only admins can open.</p>
-            {adminError && <p className="alert error">{adminError}</p>}
-            {!adminData && !adminError && <p className="muted">Loading users...</p>}
-            {adminData && <p className="big-number">{adminData.count} registered users</p>}
+            <div className="card-head">
+              <span className="avatar large">{initials}</span>
+              <div>
+                <h2>{user.name}</h2>
+                <div className="role">{user.email}</div>
+              </div>
+            </div>
+            <dl className="rows">
+              <div className="row">
+                <dt>Full name</dt>
+                <dd>{user.name}</dd>
+              </div>
+              <div className="row">
+                <dt>Email</dt>
+                <dd>{user.email}</dd>
+              </div>
+              <div className="row">
+                <dt>Role</dt>
+                <dd>
+                  <span className={`badge ${user.role}`}>{user.role}</span>
+                </dd>
+              </div>
+              <div className="row">
+                <dt>Member since</dt>
+                <dd>{formatDate(user.createdAt)}</dd>
+              </div>
+            </dl>
           </section>
-        )}
+
+          {user.role === 'admin' && (
+            <section className="admin-panel">
+              <div className="tag">Admin area</div>
+              <h2>Registered users</h2>
+              {adminError && <p className="alert error">{adminError}</p>}
+              {!adminData && !adminError && <p className="loading">Loading users...</p>}
+              {adminData && (
+                <div className="count">
+                  {adminData.count}
+                  <span>users</span>
+                </div>
+              )}
+              <p className="note">Loaded from /api/admin/users, a route only admins can open.</p>
+            </section>
+          )}
+        </div>
       </main>
     </div>
   );
