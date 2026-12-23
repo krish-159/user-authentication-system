@@ -78,6 +78,7 @@ export default function Dashboard() {
             <h2>Admin area</h2>
             <p className="muted">Loaded from /api/admin/users, which only admins can open.</p>
             {adminError && <p className="alert error">{adminError}</p>}
+            {!adminData && !adminError && <p className="muted">Loading users...</p>}
             {adminData && <p className="big-number">{adminData.count} registered users</p>}
           </section>
         )}
