@@ -21,8 +21,20 @@ export function AuthProvider({ children }) {
       }
     }
 
+    function checkOnPageShow(event) {
+      if (!event.persisted) return;
+      if (!localStorage.getItem(TOKEN_KEY)) {
+        setToken(null);
+        setUser(null);
+      }
+    }
+
     window.addEventListener('storage', syncAcrossTabs);
-    return () => window.removeEventListener('storage', syncAcrossTabs);
+    window.addEventListener('pageshow', checkOnPageShow);
+    return () => {
+      window.removeEventListener('storage', syncAcrossTabs);
+      window.removeEventListener('pageshow', checkOnPageShow);
+    };
   }, []);
 
   useEffect(() => {
